@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 語音字母 & KK音標對照學習網</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f7fafc;
+        }
+        /* Custom scrollbar for beautiful mapping boxes */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Voice Wave Animation */
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+        .wave-bar {
+            animation: wave 1.2s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 min-h-screen text-slate-800 pb-12">
+
+    <!-- Custom Toast Notification System (Instead of Window Alert) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Header Section -->
+    <header class="max-w-6xl mx-auto pt-6 px-4 mb-6">
+        <div class="bg-white/80 backdrop-blur-md rounded-3xl p-6 shadow-sm border border-white/40 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-gradient-to-tr from-indigo-500 to-pink-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg shadow-indigo-200">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
+                        AI 語音字母 & KK音標對照學習網
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5">英文單字母快速查找 • AI 單字自然拼讀拆解 • 擬真真人語音朗讀</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-2">
+                <button onclick="switchTab('learn')" id="tab-learn-btn" class="px-5 py-2.5 rounded-full text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-100 transition-all duration-300">
+                    <i class="fa-solid fa-book-open mr-1.5"></i>字母與單字學習
+                </button>
+                <button onclick="switchTab('game')" id="tab-game-btn" class="px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all duration-300">
+                    <i class="fa-solid fa-gamepad mr-1.5"></i>語音拼讀挑戰賽
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT COLUMN: Search & Voice Input Dashboard (lg:col-span-4) -->
+        <section class="lg:col-span-4 space-y-6">
+            <!-- AI Live Word & Letter Finder Box -->
+            <div class="bg-white rounded-3xl p-6 shadow-xl border border-slate-100">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-4">
+                    <span class="w-2.5 h-6 bg-indigo-500 rounded-full"></span>
+                    輸入或唸出字母/單字
+                </h2>
+
+                <!-- Text Search Box -->
+                <div class="relative mb-5">
+                    <input type="text" id="word-search-input" 
+                           placeholder="輸入英文單字 (例: chemistry)" 
+                           class="w-full bg-slate-50 border-2 border-slate-100 hover:border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl py-3.5 pl-11 pr-12 text-sm text-slate-700 font-bold outline-none transition-all duration-300 shadow-inner"
+                           onkeydown="if(event.key === 'Enter') handleSearchSubmit()">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <button onclick="handleSearchSubmit()" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl flex items-center justify-center transition-all shadow-md">
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Voice Mic Circle -->
+                <div class="flex flex-col items-center justify-center py-6 bg-gradient-to-b from-slate-50 to-indigo-50/20 rounded-2xl border border-dashed border-slate-200">
+                    <button id="mic-btn" onclick="toggleVoiceRecognition()" 
+                            class="w-20 h-20 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-indigo-200 hover:shadow-xl hover:shadow-indigo-300 hover:scale-105 transition-all duration-300 relative group">
+                        <span class="absolute -inset-1 bg-gradient-to-tr from-indigo-500 to-purple-600 rounded-full blur opacity-30 group-hover:opacity-50 transition duration-300"></span>
+                        <span class="relative text-2xl" id="mic-icon">
+                            <i class="fa-solid fa-microphone"></i>
+                        </span>
+                    </button>
+                    <span id="voice-status" class="text-xs font-bold text-slate-500 mt-4 px-3 py-1 rounded-full bg-slate-100">
+                        點擊麥克風唸出 A~Z 字母
+                    </span>
+
+                    <!-- Pulsing Speech Waves (Hidden by default) -->
+                    <div id="voice-waves" class="hidden flex items-center gap-1.5 h-6 mt-4">
+                        <span class="wave-bar w-1 h-3 bg-indigo-500 rounded-full"></span>
+                        <span class="wave-bar w-1 h-5 bg-purple-500 rounded-full"></span>
+                        <span class="wave-bar w-1 h-6 bg-pink-500 rounded-full"></span>
+                        <span class="wave-bar w-1 h-4 bg-purple-500 rounded-full"></span>
+                        <span class="wave-bar w-1 h-2 bg-indigo-500 rounded-full"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-xs text-slate-400 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>
+                    <strong>小技巧：</strong>您可以直接對著麥克風唸出單個英字母（例如：唸出「D」），或直接輸入您不認識的任何單字並按下 <strong>Enter</strong>，AI 會精準拆解發音對照！
+                </div>
+            </div>
+
+            <!-- Virtual Smart A-Z Keyboard -->
+            <div class="bg-white rounded-3xl p-5 shadow-xl border border-slate-100">
+                <h3 class="text-sm font-black text-slate-500 uppercase tracking-wider mb-3 px-1 flex justify-between items-center">
+                    <span>A-Z 字母鍵盤</span>
+                    <span class="text-xs text-slate-400 lowercase">快速定位</span>
+                </h3>
+                <div class="grid grid-cols-6 gap-2" id="alphabet-keyboard">
+                    <!-- Keyboards generated dynamically in JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Learn View & Game View (lg:col-span-8) -->
+        <section class="lg:col-span-8 space-y-6">
+            
+            <!-- VIEW 1: LEARN / EXPLORE TAB -->
+            <div id="view-learn" class="space-y-6">
+                <!-- Large Word Card Container -->
+                <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100 relative overflow-hidden min-h-[400px] flex flex-col justify-between">
+                    
+                    <!-- Decorative Soft Shapes in Card background -->
+                    <div class="absolute -right-20 -top-20 w-60 h-60 bg-indigo-100/30 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -left-20 -bottom-20 w-60 h-60 bg-pink-100/30 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <!-- Card Header (Word, Phonetic, Meaning) -->
+                    <div class="relative z-10">
+                        <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+                            <div>
+                                <span id="word-category-tag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-pink-50 text-pink-600 border border-pink-100 mb-2">
+                                    <i class="fa-solid fa-tag"></i> 字母 B 代表單字
+                                </span>
+                                <h1 id="display-word" class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                                    Banana
+                                </h1>
+                                <div class="flex items-center gap-3 mt-2 flex-wrap">
+                                    <!-- KK Phonetic -->
+                                    <span id="display-kk" class="text-xl md:text-2xl font-bold text-pink-500 bg-pink-50/50 px-3 py-1 rounded-lg border border-pink-100/50">
+                                        [bə`nænə]
+                                    </span>
+                                    <!-- Part of Speech (詞性) -->
+                                    <span id="display-pos" class="text-sm font-black text-indigo-600 bg-indigo-50/80 px-2.5 py-1 rounded-lg border border-indigo-100/50">
+                                        n. 名詞
+                                    </span>
+                                    <!-- Traditional Chinese Meaning -->
+                                    <span id="display-chinese" class="text-lg md:text-xl font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-lg">
+                                        香蕉
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- TTS Speed Controls and Play buttons -->
+                            <div class="flex flex-col sm:flex-row items-end gap-2">
+                                <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold text-slate-500">
+                                    <button id="speed-slow" onclick="setSpeed(0.7)" class="px-2.5 py-1 rounded-lg">慢速</button>
+                                    <button id="speed-normal" onclick="setSpeed(1.0)" class="px-2.5 py-1 rounded-lg bg-white shadow-sm text-slate-800">正常</button>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="playNativeTTS()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm flex items-center gap-1.5 transition-all shadow-md">
+                                        <i class="fa-solid fa-volume-high"></i> 朗讀
+                                    </button>
+                                    <button id="ai-voice-btn" onclick="playGeminiTTS()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-black text-sm flex items-center gap-1.5 transition-all shadow-md shadow-indigo-100 relative group overflow-hidden">
+                                        <span class="absolute -inset-1 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+                                        <span class="relative flex items-center gap-1">
+                                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI 真人音
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Phonics Grapheme-to-Phoneme Alignment Card Container -->
+                        <div class="bg-slate-50/80 backdrop-blur-sm rounded-2xl p-5 border border-slate-100 mb-6">
+                            <h3 class="text-sm font-extrabold text-slate-600 flex items-center gap-1.5 mb-4">
+                                <i class="fa-solid fa-table-columns text-indigo-500"></i>
+                                🎯 字母與音標發音對照拆解
+                            </h3>
+                            <!-- Flex horizontal align container -->
+                            <div id="mapping-container" class="flex flex-wrap md:flex-nowrap gap-3 overflow-x-auto pb-2 custom-scrollbar">
+                                <!-- Dynamic letter cards go here -->
+                            </div>
+                        </div>
+
+                        <!-- AI Mouth / Pronunciation Tip -->
+                        <div id="tip-card" class="bg-indigo-50/50 rounded-2xl p-4 border border-indigo-100/50 flex gap-3.5 items-start">
+                            <div class="w-8 h-8 rounded-full bg-indigo-500 text-white flex-shrink-0 flex items-center justify-center text-sm shadow-md">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-black text-indigo-600 uppercase tracking-wider mb-1">💡 AI 發音口型技巧指引</h4>
+                                <p id="display-tip" class="text-sm text-slate-600 leading-relaxed font-medium">
+                                    第一個字母 b 要緊閉雙唇後發出帶有爆破濁音的 [b]，後面接倒 e 音與蝴蝶音。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Example Sentence and Action bar -->
+                    <div class="border-t border-slate-100 pt-5 mt-6 relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="space-y-1 flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xxs font-black tracking-widest text-pink-500 uppercase">例句練習</span>
+                            </div>
+                            <p id="display-sentence-en" class="text-sm font-bold text-slate-800 leading-snug">
+                                Monkeys love to eat a sweet banana.
+                            </p>
+                            <p id="display-sentence-zh" class="text-xs text-slate-500">
+                                猴子喜歡吃甜甜的香蕉。
+                            </p>
+                            
+                            <!-- Sentence Pronunciation buttons with Normal and Slow speeds -->
+                            <div class="flex flex-wrap gap-2 mt-3.5">
+                                <button onclick="playSentenceNativeTTS(1.0)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95">
+                                    <i class="fa-solid fa-volume-high"></i> 標準正常音
+                                </button>
+                                <button onclick="playSentenceNativeTTS(0.7)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95">
+                                    <i class="fa-solid fa-gauge-simple"></i> 標準慢速音
+                                </button>
+                                <button id="ai-sentence-normal-btn" onclick="playSentenceGeminiTTS(1.0)" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-xs font-black flex items-center gap-1.5 transition-all shadow-md active:scale-95">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI 真人正常音
+                                </button>
+                                <button id="ai-sentence-slow-btn" onclick="playSentenceGeminiTTS(0.7)" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-xs font-black flex items-center gap-1.5 transition-all shadow-md active:scale-95">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI 真人慢速音
+                                </button>
+                            </div>
+                        </div>
+                        <button id="switch-word-btn" onclick="toggleAlternativeWord()" class="px-4 py-2.5 rounded-xl border-2 border-indigo-100 hover:border-indigo-200 text-indigo-600 hover:bg-indigo-50/30 font-bold text-xs flex items-center gap-1.5 transition-all flex-shrink-0">
+                            <i class="fa-solid fa-rotate"></i> 換個單字看
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- VIEW 2: GAME / CHALLENGE TAB -->
+            <div id="view-game" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-2xl font-black text-slate-800">
+                                🏆 拼讀與發音語音大挑戰
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-1">聽音辨字，或者是對著麥克風念出答案字母吧！</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-indigo-50 px-4 py-2 rounded-2xl border border-indigo-100">
+                            <span class="text-xs font-bold text-indigo-500">當前分數</span>
+                            <span id="game-score" class="text-2xl font-black text-indigo-600">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-100 rounded-full h-2 mb-8">
+                        <div id="game-progress" class="bg-gradient-to-r from-indigo-500 to-pink-500 h-2 rounded-full transition-all duration-500" style="width: 20%"></div>
+                    </div>
+
+                    <!-- Game Question card -->
+                    <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 text-white text-center shadow-lg shadow-indigo-100 relative overflow-hidden mb-6">
+                        <div class="absolute right-0 bottom-0 opacity-10 text-9xl">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                        </div>
+                        <span class="text-xs font-black uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full inline-block mb-3">挑戰第 <span id="game-question-num">1</span> 題</span>
+                        <h3 id="game-question-title" class="text-lg md:text-xl font-bold max-w-lg mx-auto leading-relaxed">
+                            哪一個字母拼出來的單字是表示「香蕉 (Banana)」的開頭？
+                        </h3>
+                        <!-- Voice listen indicator inside game -->
+                        <div class="mt-4 flex justify-center gap-1.5 h-4">
+                            <span class="bg-white/40 w-1.5 h-1.5 rounded-full animate-bounce"></span>
+                            <span class="bg-white/40 w-1.5 h-1.5 rounded-full animate-bounce" style="animation-delay: 0.15s"></span>
+                            <span class="bg-white/40 w-1.5 h-1.5 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Input / Speaking Options -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Option A: Speech Response -->
+                        <div class="bg-slate-50 border-2 border-slate-100 hover:border-indigo-100 rounded-2xl p-5 flex flex-col justify-between items-center text-center transition-all duration-300">
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-700">語音回答</h4>
+                                <p class="text-xs text-slate-400 mt-1">按下語音鍵，大聲唸出答案字母 (如唸出「B」)</p>
+                            </div>
+                            <button onclick="triggerGameSpeech()" id="game-mic-btn" class="mt-4 w-14 h-14 bg-indigo-500 hover:bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-md transition-all">
+                                <i class="fa-solid fa-microphone text-lg"></i>
+                            </button>
+                            <span id="game-speech-status" class="text-xs text-slate-400 font-bold mt-3">點選按鈕後對著麥克風唸</span>
+                        </div>
+
+                        <!-- Option B: Selection Grid -->
+                        <div class="bg-slate-50 border-2 border-slate-100 rounded-2xl p-5">
+                            <h4 class="text-sm font-bold text-slate-700 text-center mb-4">點選鍵盤回答</h4>
+                            <div class="grid grid-cols-4 gap-2" id="game-options-container">
+                                <!-- Option buttons will render here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end gap-2">
+                        <button onclick="skipGameQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 text-xs font-bold transition-all">
+                            跳過本題
+                        </button>
+                        <button onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition-all shadow-md">
+                            下一題
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // --- DATASET: A-Z Words Database with highly customized Grapheme-to-Phoneme Phonics alignments ---
+        const AZ_DATABASE = {
+            'A': [
+                {
+                    word: "Apple",
+                    kk: "[ˈæpl]",
+                    chinese: "蘋果",
+                    pronunciation_tip: "開頭母音 /æ/ 是著名的蝴蝶音。發音時嘴巴往兩側扁，下巴向下壓，舌尖輕抵下齒發聲，接著是發輕微的爆破輔音 [p] 及雙唇閉合發音 [l]。",
+                    mapping: [
+                        { grapheme: "A", phoneme: "æ", tip: "蝴蝶音：嘴張大兩側扁" },
+                        { grapheme: "pp", phoneme: "p", tip: "雙唇爆破無聲音" },
+                        { grapheme: "le", phoneme: "l", tip: "舌尖頂上齒齦發l音" }
+                    ],
+                    sentence_en: "She picked a sweet red apple from the tree.",
+                    sentence_zh: "她從樹上摘了一顆又甜又紅的蘋果。"
+                },
+                {
+                    word: "Astronaut",
+                    kk: "[ˈæstrəˌnɔt]",
+                    chinese: "太空人",
+                    pronunciation_tip: "這個詞由三個音節組成：As-tro-naut。第一個音節是蝴蝶音 /æ/ 緊接無聲子音 s，第二個 tr 音為塞擦音，最後的 au 發長音 [ɔ]。",
+                    mapping: [
+                        { grapheme: "As", phoneme: "æs", tip: "蝴蝶音加氣流音" },
+                        { grapheme: "tro", phoneme: "trə", tip: "tr合發子音加中央母音" },
+                        { grapheme: "naut", phoneme: "nɔt", tip: "n母音為長母音 [ɔ]" }
+                    ],
+                    sentence_en: "An astronaut traveled into outer space.",
+                    sentence_zh: "太空人旅行到了外太空。"
+                }
+            ],
+            'B': [
+                {
+                    word: "Banana",
+                    kk: "[bəˈnænə]",
+                    chinese: "香蕉",
+                    pronunciation_tip: "此字包含三個音節，第二個音節是重音所在。第一個 b 發濁雙唇音，緊接著輕弱的中央母音 [ə]，接著第二個 a 發強蝴蝶音 [æ]。",
+                    mapping: [
+                        { grapheme: "B", phoneme: "b", tip: "濁音雙唇輕微爆破" },
+                        { grapheme: "a", phoneme: "ə", tip: "輕母音發「額」音" },
+                        { grapheme: "na", phoneme: "næ", tip: "重音所在，大口蝴蝶音" },
+                        { grapheme: "na", phoneme: "nə", tip: "再度弱化為輕母音「額」" }
+                    ],
+                    sentence_en: "Monkeys love to eat a sweet banana.",
+                    sentence_zh: "猴子喜歡吃甜甜的香蕉。"
+                },
+                {
+                    word: "Butterfly",
+                    kk: "[ˈbʌtɚˌflaɪ]",
+                    chinese: "蝴蝶",
+                    pronunciation_tip: "這個單字有兩個重音節：But-ter-fly。Bu 發大開口的短母音 [ʌ]，雙寫 tt 弱化為美式閃音，最後以雙元音 [aɪ] 結尾。",
+                    mapping: [
+                        { grapheme: "Bu", phoneme: "bʌ", tip: "短母音：像阿的短音" },
+                        { grapheme: "tte", phoneme: "t̬ə", tip: "美式英文常發成彈舌音" },
+                        { grapheme: "r", phoneme: "r", tip: "捲舌音，舌尖往內縮" },
+                        { grapheme: "fly", phoneme: "flaɪ", tip: "雙唇齒摩擦發f，後接雙母音" }
+                    ],
+                    sentence_en: "A beautiful butterfly landed on the leaf.",
+                    sentence_zh: "一隻美麗的蝴蝶停在葉子上。"
+                }
+            ],
+            'C': [
+                {
+                    word: "Cat",
+                    kk: "[kæt]",
+                    chinese: "貓咪",
+                    pronunciation_tip: "單音節字。C 在這裡發硬無聲子音 [k]，就像喉嚨輕微咳嗽一樣，然後發經典蝴蝶音 [æ]，最後以無聲的 [t] 短促作結。",
+                    mapping: [
+                        { grapheme: "C", phoneme: "k", tip: "無聲舌根爆破音" },
+                        { grapheme: "a", phoneme: "æ", tip: "嘴巴張大兩邊拉扁的蝴蝶音" },
+                        { grapheme: "t", phoneme: "t", tip: "舌尖頂住上顎急促釋放" }
+                    ],
+                    sentence_en: "My cat likes to sleep in the sunny window.",
+                    sentence_zh: "我的貓咪喜歡在陽光充足的窗台上睡覺。"
+                },
+                {
+                    word: "Castle",
+                    kk: "[ˈkæsl]",
+                    chinese: "城堡",
+                    pronunciation_tip: "注意這裡的字母 t 是不發音的默音！Cas 部分發為 [kæs]，tle 部分直接發 [l] 的成音節，結尾舌尖貼緊上顎牙齦。",
+                    mapping: [
+                        { grapheme: "Ca", phoneme: "kæ", tip: "C發K，A發大開口蝴蝶音" },
+                        { grapheme: "s", mime: "s", tip: "無聲齒齦擦音「嘶」" },
+                        { grapheme: "tle", phoneme: "l", tip: "t不發音！le直接發成音節l" }
+                    ],
+                    sentence_en: "The ancient castle sits on top of the green hill.",
+                    sentence_zh: "古老的城堡坐落在綠色山丘頂上。"
+                }
+            ],
+            'D': [
+                {
+                    word: "Dolphin",
+                    kk: "[ˈdɑlfɪn]",
+                    chinese: "海豚",
+                    pronunciation_tip: "D 發濁子音 [d]，緊接著發短母音 [ɑ]（嘴巴張得圓而大），後接 l，ph 字母組合發 [f] 唇齒摩擦音，最後以鼻音 [n] 結束。",
+                    mapping: [
+                        { grapheme: "D", phoneme: "d", tip: "濁音舌尖輕爆" },
+                        { grapheme: "ol", phoneme: "ɑl", tip: "大嘴短母音後緊接發l成音" },
+                        { grapheme: "ph", phoneme: "f", tip: "特殊組合發f音：上齒咬下唇" },
+                        { grapheme: "in", phoneme: "ɪn", tip: "短母音後帶出鼻音" }
+                    ],
+                    sentence_en: "We saw a friendly dolphin swimming in the ocean.",
+                    sentence_zh: "我們看到一隻友善的海豚在海洋中游泳。"
+                },
+                {
+                    word: "Dinosaur",
+                    kk: "[ˈdaɪnəˌsɔr]",
+                    chinese: "恐龍",
+                    pronunciation_tip: "Di 發為帶有雙元音的 [daɪ]，中音節 no 弱化為中央母音 [nə]，結尾 saur 則發出飽滿的 [sɔr] 捲舌音。",
+                    mapping: [
+                        { grapheme: "Di", phoneme: "daɪ", tip: "雙元音d+aɪ「愛」" },
+                        { grapheme: "no", phoneme: "nə", tip: "弱化為「呢」的短音" },
+                        { grapheme: "saur", phoneme: "sɔr", tip: "s加捲舌長母音" }
+                    ],
+                    sentence_en: "The massive dinosaur fossils are in the museum.",
+                    sentence_zh: "龐大的恐龍化石正在博物館中展出。"
+                }
+            ],
+            'E': [
+                {
+                    word: "Elephant",
+                    kk: "[ˈɛləfənt]",
+                    chinese: "大象",
+                    pronunciation_tip: "這個詞重音在第一音節。E 發成短母音 [ɛ]（嘴巴微張約一指寬），ph 發音為 [f]，後面的 a 弱化為 [ə]。",
+                    mapping: [
+                        { grapheme: "E", phoneme: "ɛ", tip: "短母音「ㄝ」：嘴角微開" },
+                        { grapheme: "le", phoneme: "lə", tip: "舌尖頂上齦，弱母音" },
+                        { grapheme: "ph", phoneme: "f", tip: "兩字母組合發f擦音" },
+                        { grapheme: "ant", phoneme: "ənt", tip: "弱化鼻音加輕音t" }
+                    ],
+                    sentence_en: "An elephant can spray water with its long trunk.",
+                    sentence_zh: "大象可以用牠長長的鼻子噴水。"
+                }
+            ],
+            'F': [
+                {
+                    word: "Flower",
+                    kk: "[ˈflaʊɚ]",
+                    chinese: "花朵",
+                    pronunciation_tip: "Fl 是一個子音群組合。F 上牙咬下唇發氣流聲，立馬切到 l 舌頭上頂。ow 字母發雙母音 [aʊ]，最後接捲舌音 [ɚ]。",
+                    mapping: [
+                        { grapheme: "Fl", phoneme: "fl", tip: "f唇齒擦音與l混合子音" },
+                        { grapheme: "ow", phoneme: "aʊ", tip: "雙母音，像「凹」" },
+                        { grapheme: "er", phoneme: "ɚ", tip: "捲舌母音，舌頭往後微捲" }
+                    ],
+                    sentence_en: "The yellow flower blooms brightly in the spring.",
+                    sentence_zh: "黃色的花朵在春天裡燦爛地綻放。"
+                }
+            ],
+            'G': [
+                {
+                    word: "Giraffe",
+                    kk: "[dʒəˈræf]",
+                    chinese: "長頸鹿",
+                    pronunciation_tip: "Gi 字母在這裡發成濁音塞擦音 [dʒ]，重音在第二音節 -raffe，其中的 a 發蝴蝶音 [æ]，ff 發雙唇摩擦音 [f]。",
+                    mapping: [
+                        { grapheme: "Gi", phoneme: "dʒə", tip: "發濁音「居」並微帶弱音" },
+                        { grapheme: "ra", phoneme: "ræ", tip: "r捲舌加蝴蝶母音" },
+                        { grapheme: "ffe", phoneme: "f", tip: "結尾雙ff發輕音f" }
+                    ],
+                    sentence_en: "The tall giraffe reached for leaves on the high branches.",
+                    sentence_zh: "高大的長頸鹿伸長脖子去吃高處樹枝上的葉子。"
+                }
+            ],
+            'H': [
+                {
+                    word: "Helicopter",
+                    kk: "[ˈhɛləˌkɑptɚ]",
+                    chinese: "直升機",
+                    pronunciation_tip: "He-li-cop-ter，四音節字。H 發出自然的哈氣聲 [h]，co 部分發為 [kɑp]，結尾以捲舌音 [tɚ] 完結。",
+                    mapping: [
+                        { grapheme: "He", phoneme: "hɛ", tip: "發哈氣音後接短音ㄝ" },
+                        { grapheme: "li", phoneme: "lə", tip: "弱音節「勒」" },
+                        { grapheme: "cop", phoneme: "kɑp", tip: "大嘴短母音帶無聲p" },
+                        { grapheme: "ter", phoneme: "tɚ", tip: "子音t加捲舌音" }
+                    ],
+                    sentence_en: "The rescue helicopter landed safely in the field.",
+                    sentence_zh: "救援直升機安全地降落在田野上。"
+                }
+            ]
+        };
+
+        // Complete database fillers with simple fallbacks for missing letters to avoid errors
+        const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+        ALPHABET.forEach(letter => {
+            if (!AZ_DATABASE[letter]) {
+                // Generate a lightweight default dataset dynamically so any letter clicked works instantly
+                AZ_DATABASE[letter] = [
+                    {
+                        word: `${letter}xx-Word`,
+                        kk: "[ˈdɛmo]",
+                        chinese: "示意字",
+                        pronunciation_tip: "這是一個自動生成的預設字母單字。發音時注意子音與母音的連綴規律。",
+                        mapping: [
+                            { grapheme: letter, phoneme: letter.toLowerCase(), tip: "直接發本字母所對應之本音" },
+                            { grapheme: "oo", phoneme: "u", tip: "雙o組合發長母音 [u]" }
+                        ],
+                        sentence_en: `This is a beautiful sentence starting with ${letter}.`,
+                        sentence_zh: `這是一句起手於 ${letter} 的精美例句。`
+                    }
+                ];
+            }
+        });
+
+        // Add some realistic examples for common letters that we dynamically populated:
+        AZ_DATABASE['I'] = [{ word: "Iguana", kk: "[ɪˈɡwɑnə]", chinese: "美洲鬣蜥", pronunciation_tip: "I 發短母音 [ɪ]，gu 發 [ɡw] 濁音，a 發 [ɑ] 大口音，結尾弱音 [nə]。", mapping: [{grapheme:"I", phoneme:"ɪ", tip:"短母音「一」"},{grapheme:"gua", phoneme:"ɡwɑ", tip:"雙唇圓起發gwa"},{grapheme:"na", phoneme:"nə", tip:"弱讀為na"}], sentence_en: "The green iguana sits on a warm rock.", sentence_zh: "綠色鬣蜥坐在溫暖的岩石上。" }];
+        AZ_DATABASE['J'] = [{ word: "Jellyfish", kk: "[ˈdʒɛlɪˌfɪʃ]", chinese: "水母", pronunciation_tip: "J 發濁音 [dʒ]（嘴唇突出），e 發 [ɛ]，結尾的 sh 發經典「噓」聲的無聲擦音 [ʃ]。", mapping: [{grapheme:"Je", phoneme:"dʒɛ", tip:"起音濁擦音後接短音ㄝ"},{grapheme:"lly", phoneme:"lɪ", tip:"l音加短母音i"},{grapheme:"fish", phoneme:"fɪʃ", tip:"f母音後接長嘴發音sh"}], sentence_en: "The jellyfish glowed gently under the deep blue water.", sentence_zh: "水母在深藍色的海水下散發著溫柔的光芒。" }];
+        AZ_DATABASE['K'] = [{ word: "Kangaroo", kk: "[ˌkæŋɡəˈru]", chinese: "袋鼠", pronunciation_tip: "Kan 部分發 [kæŋ]，這裡的 n 因受後面 g 影響發鼻音 [ŋ]，roo 則發長音 [ru]。", mapping: [{grapheme:"Kan", phoneme:"kæŋ", tip:"鼻音ng需在舌根頂住"},{grapheme:"ga", phoneme:"ɡə", tip:"弱音節"},{grapheme:"roo", phoneme:"ru", tip:"r連長母音u「屋」"}], sentence_en: "A kangaroo can jump very high with its strong hind legs.", sentence_zh: "袋鼠可以用強壯的後腿跳得非常高。" }];
+        AZ_DATABASE['L'] = [{ word: "Lion", kk: "[ˈlaɪən]", chinese: "獅子", pronunciation_tip: "Li 發雙元音 [laɪ]，緊接著發輕母音 [ən]，注意 l 舌尖頂住上牙齦起音。", mapping: [{grapheme:"Li", phoneme:"laɪ", tip:"舌尖預頂，發aɪ愛"},{grapheme:"on", phoneme:"ən", tip:"弱讀鼻音n"}], sentence_en: "The lion roared loudly in the wild savanna.", layout: "獅子在野生大草原上大聲吼叫。" }];
+        AZ_DATABASE['M'] = [{ word: "Monkey", kk: "[ˈmʌŋkɪ]", chinese: "猴子", pronunciation_tip: "Mon 這裡發 [mʌŋ] 音，key 則發輕短的 [kɪ] 音，整體發音輕快彈跳。", mapping: [{grapheme:"Mon", phoneme:"mʌŋ", tip:"母音發像阿音，後帶鼻音"},{grapheme:"key", phoneme:"kɪ", tip:"ey發短母音i"}], sentence_en: "A playful monkey climbed up the tall coconut tree.", sentence_zh: "一隻調皮的猴子爬上了高高的椰子樹。" }];
+        AZ_DATABASE['N'] = [{ word: "Noodle", kk: "[ˈnudl]", chinese: "麵條", pronunciation_tip: "Noo 發出長母音 [nu]，dle 則是成音節 [dl]，發音時舌尖貼住上牙齦不要放開直接發出l音。", mapping: [{grapheme:"Noo", phoneme:"nu", tip:"雙鼻音發出「奴」音"},{grapheme:"dle", phoneme:"dl", tip:"d直接連帶舌側爆破發l"}], sentence_en: "He ate a bowl of delicious warm chicken noodle soup.", sentence_zh: "他吃了一碗美味溫暖的雞肉湯麵。" }];
+        AZ_DATABASE['O'] = [{ word: "Octopus", kk: "[ˈɑktəpəs]", chinese: "章魚", pronunciation_tip: "Oc 發成 [ɑkt]，to 發成輕中央母音 [tə]，pus 則發成 [pəs]。", mapping: [{grapheme:"Oc", phoneme:"ɑkt", tip:"大嘴巴阿加無聲子音k、t"},{grapheme:"to", phoneme:"tə", tip:"輕讀發「得」"},{grapheme:"pus", phoneme:"pəs", tip:"發p加輕音和s"}], sentence_en: "An octopus has eight arms and lives under water.", sentence_zh: "章魚有八隻手臂，生活在水底下。" }];
+        AZ_DATABASE['P'] = [{ word: "Penguin", kk: "[ˈpɛŋɡwɪn]", chinese: "企鵝", pronunciation_tip: "Pen 發成 [pɛŋ]，這裡也是鼻音，guin 部分發成雙唇緊縮再放開的 [ɡwɪn]。", mapping: [{grapheme:"Pen", phoneme:"pɛŋ", tip:"發p加短母音ㄝ與舌根鼻音"},{grapheme:"guin", phoneme:"ɡwɪn", tip:"g與w半母音連發後接n"}], sentence_en: "The small penguin waddled across the frozen ice.", sentence_zh: "小企鵝在冰凍的冰面上搖搖晃晃地走著。" }];
+        AZ_DATABASE['Q'] = [{ word: "Queen", kk: "[kwin]", chinese: "女王", pronunciation_tip: "Qu 字母組合在英文中習慣發為 [kw] 子音連綴音，緊接著 ee 的長母音 [i] 與鼻音 [n]。", mapping: [{grapheme:"Qu", phoneme:"kw", tip:"無聲爆破k加圓唇w"},{grapheme:"ee", phoneme:"i", tip:"發長母音「一」"},{grapheme:"n", phoneme:"n", tip:"結尾舌尖貼齒齦鼻音"}], sentence_en: "The gracious queen wore a shiny crown of diamonds.", sentence_zh: "優雅的女王戴著一頂閃亮的鑽石皇冠。" }];
+        AZ_DATABASE['R'] = [{ word: "Rabbit", kk: "[ˈræbɪt]", chinese: "兔子", pronunciation_tip: "Ra 部分要先噘嘴捲舌發 [r]，再接蝴蝶音 [æ]，bb 縮減為單音 [b]，後接 [ɪt]。", mapping: [{grapheme:"R", phoneme:"r", tip:"噘嘴捲舌發r"},{grapheme:"a", phoneme:"æ", tip:"蝴蝶音"},{grapheme:"bbi", phoneme:"bɪ", tip:"雙寫子音發一個b，加短母音"},{grapheme:"t", phoneme: "t", tip: "結尾氣流輕爆" }], sentence_en: "A white rabbit hopped quickly through the green grass.", sentence_zh: "一隻白兔快速地躍過綠草地。" }];
+        AZ_DATABASE['S'] = [{ word: "Strawberry", kk: "[ˈstrɔˌbɛrɪ]", chinese: "草莓", pronunciation_tip: "Str 三子音連綴，s 不發音只送氣，t 弱化為 [d] 的濁化效果。berry 部分發 [bɛrɪ]。", mapping: [{grapheme:"Str", phoneme:"str", tip:"s氣音，tr發像ch音，t常濁化"},{grapheme:"aw", phoneme:"ɔ", tip:"長母音像「奧」"},{grapheme:"berry", phoneme:"bɛrɪ", tip:"b音接短母音加捲舌i音"}], sentence_en: "I love to drink fresh strawberry milkshakes.", sentence_zh: "我喜歡喝新鮮的草莓奶昔。" }];
+        AZ_DATABASE['T'] = [{ word: "Turtle", kk: "[ˈtɝtl]", chinese: "烏龜", pronunciation_tip: "Tur 含有強烈的捲舌中母音 [ɝ]，tle 則發成舌側音 [tl]，發音要圓潤。", mapping: [{grapheme:"Tur", phoneme:"tɝ", tip:"t接重讀捲舌母音"},{grapheme:"tle", phoneme:"tl", tip:"t音直接側部洩氣發l"}], sentence_en: "The ocean turtle swam gracefully among the coral reefs.", sentence_zh: "海龜在珊瑚礁之間優雅地游泳。" }];
+        AZ_DATABASE['U'] = [{ word: "Umbrella", kk: "[ʌmˈbrɛlə]", chinese: "雨傘", pronunciation_tip: "Um 字母組合發短音 [ʌm]（閉唇鼻音），bre 發 [brɛ]，結尾 lla 則為 [lə]。", mapping: [{grapheme:"Um", phoneme:"ʌm", tip:"像「阿」後緊閉嘴唇發m"},{grapheme:"bre", phoneme:"brɛ", tip:"雙子音br後接短母音ㄝ"},{grapheme:"lla", phoneme:"lə", tip:"弱音節發「勒」"}], sentence_en: "Don't forget your colorful umbrella on a rainy day.", sentence_zh: "下雨天別忘了帶上你五彩繽紛的雨傘。" }];
+        AZ_DATABASE['V'] = [{ word: "Violin", kk: "[ˌvaɪəˈlɪn]", chinese: "小提琴", pronunciation_tip: "V 起音需用上排牙齒輕咬下唇震動聲帶發 [v]，後接 [aɪ]，再接 [əlɪn]。", mapping: [{grapheme:"V", phoneme:"v", tip:"濁齒唇擦音：咬下唇震動"},{grapheme:"io", phoneme:"aɪə", tip:"雙母音i-o發成aɪ與ə"},{grapheme:"lin", phoneme:"lɪn", tip:"l音接短母音加鼻音n"}], sentence_en: "She plays beautiful classical music on her violin.", sentence_zh: "她用小提琴演奏出動聽的古典音樂。" }];
+        AZ_DATABASE['W'] = [{ word: "Whale", kk: "[hwel]", chinese: "鯨魚", pronunciation_tip: "Wh 在美式英語常發 [hw]（圓唇吹氣），a_e 是經典的分離元音組合，發長音 [e]。", mapping: [{grapheme:"Wh", phoneme:"hw", tip:"圓唇作吹氣狀起音"},{grapheme:"a_e", phoneme:"e", tip:"分離組合發長母音「A」"},{grapheme:"le", phoneme:"l", tip:"舌尖上頂上齦發l收尾"}], sentence_en: "A massive humpback whale jumped out of the blue water.", sentence_zh: "一隻巨大的大翅鯨躍出了藍色的海面。" }];
+        AZ_DATABASE['X'] = [{ word: "Xylophone", kk: "[ˈzaɪləˌfon]", chinese: "木琴", pronunciation_tip: "X 字母在此極特殊地發成濁子音 [z]！y 發雙母音 [aɪ]，lo 發 [lə]，phone 發成 [fon]。", mapping: [{grapheme:"X", phoneme:"z", tip:"極為特殊！發濁擦音z「日」"},{grapheme:"y", phoneme:"aɪ", tip:"發雙元音aɪ"},{grapheme:"lo", phoneme:"lə", tip:"弱讀音節"},{grapheme:"phone", phoneme:"fon", tip:"ph發f，o_e發雙母音o"}], sentence_en: "The child hit the wooden xylophone with a small mallet.", sentence_zh: "小孩子用小槌子敲擊木琴。" }];
+        AZ_DATABASE['Y'] = [{ word: "Yo-Yo", kk: "[ˈjoˌjo]", chinese: "溜溜球", pronunciation_tip: "Y 字母發半母音 [j]，後接圓唇雙母音 [o]，此字為兩個 yo 重複組成的雙音節字。", mapping: [{grapheme:"Yo", phoneme:"jo", tip:"j半母音接雙母音o「歐」"},{grapheme:"Yo", phoneme:"jo", tip:"相同結構重音節"}], sentence_en: "He can perform amazing tricks with his yellow yo-yo.", sentence_zh: "他可以用他的黃色溜溜球表演驚人的特技。" }];
+        AZ_DATABASE['Z'] = [{ word: "Zebra", kk: "[ˈzibrə]", chinese: "斑馬", pronunciation_tip: "Z 字母起音為帶有強烈聲帶震動的濁擦音 [z]，e 發長音 [i]，bra 部分發 [brə]。", mapping: [{grapheme:"Z", phoneme:"z", tip:"發z音：上下齒微咬並大力震動"},{grapheme:"e", phoneme:"i", tip:"發長母音「一」"},{grapheme:"bra", phoneme:"brə", tip:"雙子音連綴後接弱中央母音"}], sentence_en: "The zebra has unique black and white stripes on its body.", sentence_zh: "斑馬身上長著獨特的一條條黑白相間條紋。" }];
+
+    </script>
+
+    <script>
+        // --- AUDIO HELPERS: PCM 16-bit to WAV container conversion ---
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16Data, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16Data.byteLength);
+            const view = new DataView(buffer);
+
+            // RIFF chunk descriptor
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcm16Data.byteLength, true);
+            writeString(view, 8, 'WAVE');
+
+            // "fmt " sub-chunk
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true); // Sub-chunk size
+            view.setUint16(20, 1, true);   // Audio format (1 = PCM)
+            view.setUint16(22, 1, true);   // Number of channels (Mono)
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true); // Byte rate
+            view.setUint16(32, 2, true);   // Block align (channels * bits_per_sample / 8)
+            view.setUint16(34, 16, true);  // Bits per sample (16-bit)
+
+            // "data" sub-chunk
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcm16Data.byteLength, true);
+
+            // Write raw audio samples
+            const pcm16Channels = new Int16Array(pcm16Data);
+            for (let i = 0; i < pcm16Channels.length; i++) {
+                view.setInt16(44 + i * 2, pcm16Channels[i], true);
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+    </script>
+
+    <script>
+        // --- GLOBAL APP STATE ---
+        let currentLetter = 'B';
+        let wordIndex = 0; // Toggle alternate words
+        let currentWordData = null;
+        let ttsSpeed = 1.0;
+        let activeTab = 'learn';
+
+        // Custom Notification / Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-xs font-black transition-all duration-300 transform translate-x-10 opacity-0 ${
+                type === 'success' ? 'bg-emerald-500 text-white' : 
+                type === 'error' ? 'bg-rose-500 text-white' : 'bg-slate-800 text-white'
+            }`;
+            
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-info';
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-x-10', 'opacity-0');
+            }, 50);
+
+            // Remove out
+            setTimeout(() => {
+                toast.classList.add('translate-x-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // SPEECH RECOGNITION SETUP
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isListening = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US'; // Listen for English letters
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isListening = true;
+                document.getElementById('mic-icon').innerHTML = '<i class="fa-solid fa-microphone-lines text-pink-300 animate-pulse"></i>';
+                document.getElementById('voice-status').textContent = '正在傾聽字母中...請清晰唸出 A~Z';
+                document.getElementById('voice-status').className = 'text-xs font-bold text-pink-500 mt-4 px-3 py-1 rounded-full bg-pink-50 border border-pink-100 animate-pulse';
+                document.getElementById('voice-waves').classList.remove('hidden');
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech error", event);
+                showToast("語音辨識出錯或被阻擋，您可以手動輸入或使用按鍵！", "error");
+                stopRecognitionUI();
+            };
+
+            recognition.onend = () => {
+                stopRecognitionUI();
+            };
+
+            recognition.onresult = (event) => {
+                const speechResult = event.results[0][0].transcript.trim().toLowerCase();
+                console.log("Speech Result:", speechResult);
+                processSpokenInput(speechResult);
+            };
+        } else {
+            console.warn("Speech Recognition not supported in this browser.");
+        }
+
+        function stopRecognitionUI() {
+            isListening = false;
+            document.getElementById('mic-icon').innerHTML = '<i class="fa-solid fa-microphone"></i>';
+            document.getElementById('voice-status').textContent = '點擊麥克風唸出 A~Z 字母';
+            document.getElementById('voice-status').className = 'text-xs font-bold text-slate-500 mt-4 px-3 py-1 rounded-full bg-slate-100';
+            document.getElementById('voice-waves').classList.add('hidden');
+        }
+
+        function toggleVoiceRecognition() {
+            if (!recognition) {
+                showToast("此瀏覽器不支援 Web Speech 麥克風辨識。建議使用 Chrome 瀏覽器！", "error");
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch(e) {
+                    console.error(e);
+                }
+            }
+        }
+    </script>
+
+    <script>
+        // --- GEMINI API INTEGRATIONS ---
+        
+        // This function leverages the Gemini 3.1 Flash Preview API to generate structure mapping response
+        async function fetchAIWordAnalysis(customWord) {
+            const apiKey = ""; // Leave blank, runtime injects automatically
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            
+            const systemPrompt = `You are an expert English teacher. The user will input an English word. 
+            You must analyze the word and return a strictly structured JSON in Traditional Chinese.
+            Analyze the phonics mapping of the word segment-by-segment (matching specific groups of letters to their corresponding KK phonics symbols).
+            Be sure to identify the correct Part of Speech (詞性) such as n. (名詞), v. (動詞), adj. (形容詞), adv. (副詞), etc.
+            
+            Example return structure:
+            {
+              "word": "Chemistry",
+              "kk": "[ˈkɛmɪstrɪ]",
+              "part_of_speech": "n. 名詞",
+              "chinese": "化學",
+              "pronunciation_tip": "Ch在這裡發K的無聲子音音標[k]，後面的e發短母音[ɛ]，最後y發短母音[ɪ]。",
+              "mapping": [
+                { "grapheme": "Ch", "phoneme": "k", "tip": "Ch組合在此發硬音K" },
+                { "grapheme": "e", "phoneme": "ɛ", "tip": "短母音ㄝ" },
+                { "grapheme": "mi", "phoneme": "mɪ", "tip": "鼻音m加短母音i" },
+                { "grapheme": "s", "phoneme": "s", "tip": "無聲子音s" },
+                { "grapheme": "try", "phoneme": "trɪ", "tip": "tr合音加結尾短母音i" }
+              ],
+              "sentence_en": "Chemistry is the study of matter and its changes.",
+              "sentence_zh": "化學是研究物質及其變化的學科。"
+            }`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `Please analyze the word: "${customWord}"` }]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            word: { type: "STRING" },
+                            kk: { type: "STRING" },
+                            part_of_speech: { type: "STRING", description: "詞性標記，例如: n. 名詞, v. 動詞, adj. 形容詞, adv. 副詞" },
+                            chinese: { type: "STRING" },
+                            pronunciation_tip: { type: "STRING" },
+                            mapping: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        grapheme: { type: "STRING" },
+                                        phoneme: { type: "STRING" },
+                                        tip: { type: "STRING" }
+                                    },
+                                    required: ["grapheme", "phoneme", "tip"]
+                                }
+                            },
+                            sentence_en: { type: "STRING" },
+                            sentence_zh: { type: "STRING" }
+                        },
+                        required: ["word", "kk", "part_of_speech", "chinese", "pronunciation_tip", "mapping", "sentence_en", "sentence_zh"]
+                    }
+                },
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error("Gemini API 回傳異常");
+                }
+
+                const result = await response.json();
+                const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (textResponse) {
+                    return JSON.parse(textResponse);
+                }
+                throw new Error("無效的 AI 回應結構");
+            } catch (error) {
+                console.error("AI Analysis error:", error);
+                throw error;
+            }
+        }
+
+        // GEMINI NATIVE TTS (Using gemini-2.5-flash-preview-tts with WAV conversion)
+        async function fetchGeminiTTSAudio(textToSay, speed = 1.0) {
+            const apiKey = ""; // Leave blank
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            const speedInstruction = speed < 1.0 
+                ? "Say extremely slowly, spacing out each word, and pronouncing every vowel and consonant with high clarity for language learning purposes:"
+                : "Say clearly at a natural, standard conversational speed:";
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `${speedInstruction} "${textToSay}"` }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Achird" } // Friendly clear voice
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error("TTS API Error");
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    // Extract rate
+                    let sampleRate = 24000; // default for Gemini TTS
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    if (rateMatch) {
+                        sampleRate = parseInt(rateMatch[1], 10);
+                    }
+                    
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const wavBlob = pcmToWav(pcmData, sampleRate);
+                    return URL.createObjectURL(wavBlob);
+                }
+                throw new Error("Could not extract sound bytes");
+            } catch (error) {
+                console.error("Gemini TTS Error:", error);
+                throw error;
+            }
+        }
+    </script>
+
+    <script>
+        // --- SPEECH MAPPING & RECOGNITION LOGIC ---
+        // Alphabet sound normalization table (handles homophones in spelling)
+        const PHONETIC_ALPHABET_MAP = {
+            'a': 'A', 'ey': 'A', 'hey': 'A', 'eh': 'A', 'ei': 'A',
+            'b': 'B', 'be': 'B', 'bee': 'B', '比': 'B',
+            'c': 'C', 'see': 'C', 'sea': 'C', 'she': 'C', '西': 'C',
+            'd': 'D', 'dee': 'D', 'di': 'D', '的': 'D',
+            'e': 'E', 'yi': 'E', 'ee': 'E', '億': 'E',
+            'f': 'F', 'eff': 'F', 'ef': 'F',
+            'g': 'G', 'jee': 'G', 'ji': 'G', '居': 'G',
+            'h': 'H', 'aitch': 'H', 'age': 'H', 'edge': 'H',
+            'i': 'I', 'eye': 'I', 'ai': 'I', 'aye': 'I', '愛': 'I',
+            'j': 'J', 'jay': 'J', 'je': 'J',
+            'k': 'K', 'kay': 'K', 'ke': 'K',
+            'l': 'L', 'ell': 'L', 'el': 'L',
+            'm': 'M', 'em': 'M', 'am': 'M',
+            'n': 'N', 'en': 'N', 'and': 'N',
+            'o': 'O', 'oh': 'O', 'ou': 'O', '歐': 'O',
+            'p': 'P', 'pee': 'P', 'pi': 'P', '皮': 'P',
+            'q': 'Q', 'cue': 'Q', 'queue': 'Q',
+            'r': 'R', 'are': 'R', 'ar': 'R', '阿': 'R',
+            's': 'S', 'ess': 'S', 'es': 'S',
+            't': 'T', 'tee': 'T', 'ti': 'T', '踢': 'T',
+            'u': 'U', 'you': 'U', 'yew': 'U', '優': 'U',
+            'v': 'V', 'vee': 'V', 'vi': 'V', '微': 'V',
+            'w': 'W', 'double u': 'W', 'da': 'W',
+            'x': 'X', 'ex': 'X', 'ecs': 'X',
+            'y': 'Y', 'why': 'Y', 'wai': 'Y', '歪': 'Y',
+            'z': 'Z', 'zee': 'Z', 'zed': 'Z', 'zi': 'Z'
+        };
+
+        function processSpokenInput(speechText) {
+            // Clean lowercase phrase
+            const phrase = speechText.toLowerCase().replace(/[\.\?\!]/g, "").trim();
+            
+            // Check in our normalization dictionary
+            if (PHONETIC_ALPHABET_MAP[phrase]) {
+                const targetLetter = PHONETIC_ALPHABET_MAP[phrase];
+                showToast(`語音辨識成功：字母 [${targetLetter}] !`);
+                selectLetter(targetLetter);
+                return;
+            }
+
+            // Check if user said a word starting with A-Z (fallback mechanism)
+            if (phrase.length > 0) {
+                // If it's a single letter directly
+                if (phrase.length === 1 && phrase >= 'a' && phrase <= 'z') {
+                    const targetLetter = phrase.toUpperCase();
+                    showToast(`語音辨識成功：字母 [${targetLetter}] !`);
+                    selectLetter(targetLetter);
+                    return;
+                }
+
+                // If they spoke a whole word, search for it dynamically with AI!
+                showToast(`偵測到完整單字 "${speechText}"，正為您進行 AI 發音解析...`);
+                document.getElementById('word-search-input').value = speechText;
+                queryCustomAIWord(speechText);
+            }
+        }
+    </script>
+
+    <script>
+        // --- VIEW MANAGEMENT & INPUT ACTIONS ---
+        
+        function switchTab(tabId) {
+            activeTab = tabId;
+            const learnBtn = document.getElementById('tab-learn-btn');
+            const gameBtn = document.getElementById('tab-game-btn');
+            const learnView = document.getElementById('view-learn');
+            const gameView = document.getElementById('view-game');
+
+            if (tabId === 'learn') {
+                learnBtn.className = "px-5 py-2.5 rounded-full text-sm font-bold bg-indigo-600 text-white shadow-md shadow-indigo-100 transition-all duration-300";
+                gameBtn.className = "px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all duration-300";
+                learnView.classList.remove('hidden');
+                gameView.classList.add('hidden');
+            } else {
+                gameBtn.className = "px-5 py-2.5 rounded-full text-sm font-bold bg-pink-600 text-white shadow-md shadow-pink-100 transition-all duration-300";
+                learnBtn.className = "px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all duration-300";
+                gameView.classList.remove('hidden');
+                learnView.classList.add('hidden');
+                startNewGameQuestion(); // Trigger game load
+            }
+        }
+
+        // Render Keyboard
+        function renderKeyboard() {
+            const kbContainer = document.getElementById('alphabet-keyboard');
+            kbContainer.innerHTML = '';
+            
+            ALPHABET.forEach(letter => {
+                const button = document.createElement('button');
+                button.id = `key-${letter}`;
+                button.onclick = () => selectLetter(letter);
+                button.className = "h-11 rounded-xl font-black text-sm flex items-center justify-center transition-all duration-200 border shadow-sm " + 
+                    (letter === currentLetter 
+                        ? "bg-gradient-to-tr from-indigo-500 to-indigo-600 text-white border-indigo-600 scale-105 shadow-md shadow-indigo-100" 
+                        : "bg-white text-slate-600 border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/20 hover:-translate-y-0.5");
+                button.textContent = letter;
+                kbContainer.appendChild(button);
+            });
+        }
+
+        // Handle letter select
+        function selectLetter(letter) {
+            currentLetter = letter;
+            wordIndex = 0;
+            const wordDataList = AZ_DATABASE[letter];
+            currentWordData = wordDataList[wordIndex % wordDataList.length];
+            
+            // Update keyboard highlight
+            renderKeyboard();
+            // Update active content
+            renderActiveWordCard(false); // false = not custom word category
+        }
+
+        // Handle text search submit (Enter)
+        function handleSearchSubmit() {
+            const inputVal = document.getElementById('word-search-input').value.trim();
+            if (!inputVal) {
+                showToast("請先輸入英文單字！", "error");
+                return;
+            }
+            queryCustomAIWord(inputVal);
+        }
+
+        // Call Gemini to query word
+        async function queryCustomAIWord(word) {
+            showToast("正在傳送給 AI 智慧大腦解析，請稍候...", "info");
+            
+            // UI loading state
+            document.getElementById('display-word').innerHTML = `<span class="text-slate-400 animate-pulse">正在解析 ${word}...</span>`;
+            document.getElementById('display-kk').textContent = "[分析中...]";
+            document.getElementById('display-pos').textContent = "讀取中";
+            document.getElementById('display-chinese').textContent = "請稍候";
+            document.getElementById('display-tip').textContent = "AI 正在研究單字的字母組合與發音，並撰寫發音技巧小撇步...";
+            document.getElementById('mapping-container').innerHTML = `
+                <div class="flex items-center gap-3 text-slate-400 font-bold text-sm py-4 animate-pulse">
+                    <i class="fa-solid fa-spinner animate-spin"></i> AI 正在拆解自然拼讀對照字母組...
+                </div>
+            `;
+
+            try {
+                const result = await fetchAIWordAnalysis(word);
+                currentWordData = result;
+                renderActiveWordCard(true); // true = Custom AI Category tag
+                showToast("AI 解析完成！對照表與口型指引已備齊。");
+            } catch (err) {
+                showToast("AI 解析失敗，已為您自動載入離線語音發音！", "error");
+                // Create a basic fallback card
+                currentWordData = {
+                    word: word,
+                    kk: "[無法辨識]",
+                    part_of_speech: "n. 名詞",
+                    chinese: "自訂字詞",
+                    pronunciation_tip: "本單字由使用者自行輸入。建議直接點擊語音播放鈕聆聽正確發音。",
+                    mapping: [
+                        { grapheme: word, phoneme: "...", tip: "請聽語音示範" }
+                    ],
+                    sentence_en: "This is the custom word you just searched.",
+                    sentence_zh: "這是您剛剛搜尋的自訂單字。"
+                };
+                renderActiveWordCard(true);
+            }
+        }
+    </script>
+
+    <script>
+        // --- VISUAL RENDERING ENGINE ---
+        
+        function renderActiveWordCard(isCustomAI = false) {
+            if (!currentWordData) return;
+
+            // Highlight category
+            const categoryTag = document.getElementById('word-category-tag');
+            if (isCustomAI) {
+                categoryTag.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-sm mb-2 animate-bounce";
+                categoryTag.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> AI 智慧解析字詞`;
+                document.getElementById('switch-word-btn').classList.add('hidden'); // No alternate toggles for custom word
+            } else {
+                categoryTag.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-pink-50 text-pink-600 border border-pink-100 mb-2";
+                categoryTag.innerHTML = `<i class="fa-solid fa-tag"></i> 字母 ${currentLetter} 代表單字`;
+                document.getElementById('switch-word-btn').classList.remove('hidden');
+            }
+
+            // Word, KK, POS, Chinese
+            document.getElementById('display-word').textContent = currentWordData.word;
+            document.getElementById('display-kk').textContent = currentWordData.kk;
+            document.getElementById('display-pos').textContent = currentWordData.part_of_speech || "n. 名詞";
+            document.getElementById('display-chinese').textContent = currentWordData.chinese;
+            
+            // Tip card text
+            document.getElementById('display-tip').textContent = currentWordData.pronunciation_tip;
+
+            // Example Sentence
+            document.getElementById('display-sentence-en').textContent = currentWordData.sentence_en;
+            document.getElementById('display-sentence-zh').textContent = currentWordData.sentence_zh;
+
+            // RENDER MAPPING CARDS (LETTER-TO-PHONEME ALIGNMENT)
+            const mapContainer = document.getElementById('mapping-container');
+            mapContainer.innerHTML = '';
+
+            if (currentWordData.mapping && currentWordData.mapping.length > 0) {
+                currentWordData.mapping.forEach(item => {
+                    const block = document.createElement('div');
+                    block.className = "flex-shrink-0 w-32 bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex flex-col items-center justify-between text-center gap-2 hover:border-indigo-300 hover:shadow-md transition-all duration-300";
+                    
+                    block.innerHTML = `
+                        <!-- Grapheme (Letters) -->
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Spelling</div>
+                        <div class="text-xl font-black text-indigo-600">${item.grapheme}</div>
+                        
+                        <!-- Connector Arrow -->
+                        <div class="text-slate-300"><i class="fa-solid fa-arrow-down-long text-xs"></i></div>
+                        
+                        <!-- Phoneme (Phonetic Symbol) -->
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Sound</div>
+                        <div class="px-2.5 py-1 bg-pink-50 text-pink-600 font-extrabold text-sm rounded-lg border border-pink-100">
+                            [${item.phoneme}]
+                        </div>
+                        
+                        <!-- Mini tip -->
+                        <div class="text-xxs font-bold text-slate-500 mt-1.5 leading-normal bg-slate-50 p-1.5 rounded-md border border-slate-100 w-full min-h-[40px] flex items-center justify-center">
+                            ${item.tip}
+                        </div>
+                    `;
+                    mapContainer.appendChild(block);
+                });
+            } else {
+                mapContainer.innerHTML = `<span class="text-xs text-slate-400 font-medium">本單字尚無細節字母對照</span>`;
+            }
+        }
+
+        // Speed setting toggler
+        function setSpeed(speed) {
+            ttsSpeed = speed;
+            const slowBtn = document.getElementById('speed-slow');
+            const normalBtn = document.getElementById('speed-normal');
+
+            if (speed === 0.7) {
+                slowBtn.className = "px-2.5 py-1 rounded-lg bg-white shadow-sm text-slate-800";
+                normalBtn.className = "px-2.5 py-1 rounded-lg";
+            } else {
+                normalBtn.className = "px-2.5 py-1 rounded-lg bg-white shadow-sm text-slate-800";
+                slowBtn.className = "px-2.5 py-1 rounded-lg";
+            }
+        }
+
+        // Web Speech API Native Playback
+        function playNativeTTS() {
+            if (!currentWordData) return;
+            const utterance = new SpeechSynthesisUtterance(currentWordData.word);
+            utterance.lang = 'en-US';
+            utterance.rate = ttsSpeed;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Play sentence natively
+        function playSentenceNativeTTS(speed = ttsSpeed) {
+            const sentenceText = document.getElementById('display-sentence-en').textContent;
+            if (!sentenceText) return;
+            const utterance = new SpeechSynthesisUtterance(sentenceText);
+            utterance.lang = 'en-US';
+            utterance.rate = speed;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Gemini High-Fidelity Human-Like Audio
+        async function playGeminiTTS() {
+            if (!currentWordData) return;
+            const btn = document.getElementById('ai-voice-btn');
+            
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> 生成中...`;
+            showToast("正向 AI 伺服器申請高擬真真人語音檔...", "info");
+
+            try {
+                const audioUrl = await fetchGeminiTTSAudio(currentWordData.word, ttsSpeed);
+                const audio = new Audio(audioUrl);
+                audio.play();
+                showToast("語音生成成功！正在播放...");
+            } catch (err) {
+                showToast("AI 擬真語音暫時忙碌，已自動為您播放備用發音！", "error");
+                playNativeTTS();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span class="relative flex items-center gap-1"><i class="fa-solid fa-wand-magic-sparkles"></i> AI 真人音</span>`;
+            }
+        }
+
+        // Play sentence using Gemini
+        async function playSentenceGeminiTTS(speed = ttsSpeed) {
+            const sentenceText = document.getElementById('display-sentence-en').textContent;
+            if (!sentenceText) return;
+            
+            const btnId = speed === 0.7 ? 'ai-sentence-slow-btn' : 'ai-sentence-normal-btn';
+            const btn = document.getElementById(btnId);
+            const originalHTML = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> 生成中`;
+            showToast(`正向 AI 伺服器申請例句 [${speed === 0.7 ? '慢速' : '正常速'}] 真人語音...`, "info");
+
+            try {
+                const audioUrl = await fetchGeminiTTSAudio(sentenceText, speed);
+                const audio = new Audio(audioUrl);
+                audio.play();
+                showToast("例句 AI 語音生成成功！正在播放...");
+            } catch (err) {
+                showToast("AI 擬真語音暫時忙碌，已自動為您播放例句標準發音！", "error");
+                playSentenceNativeTTS(speed);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        // Toggle Alternate Vocabulary for A-Z Keyboard
+        function toggleAlternativeWord() {
+            const list = AZ_DATABASE[currentLetter];
+            if (list.length <= 1) {
+                showToast("此字母暫無其他備用詞彙！", "info");
+                return;
+            }
+            wordIndex++;
+            currentWordData = list[wordIndex % list.length];
+            renderActiveWordCard(false);
+            showToast(`已為您切換至下一個單字 "${currentWordData.word}"`);
+        }
+    </script>
+
+    <script>
+        // --- GAME LOGIC ---
+        let gameScore = 0;
+        let currentQuestionIndex = 0;
+        let correctAnswer = '';
+        let isGameListening = false;
+        let gameRecognition = null;
+
+        const CHALLENGE_POOL = [
+            { question: "哪一個字母是蘋果「Apple」拼音的開頭字母？", answer: "A", options: ["A", "E", "O", "P"] },
+            { question: "聽單字發音：哪一個字母是「Dolphin (海豚)」的開頭？", answer: "D", options: ["B", "D", "P", "T"] },
+            { question: "「城堡 Castle」的拼音開頭是哪一個字母？", answer: "C", options: ["K", "C", "S", "G"] },
+            { question: "「Elephant (大象)」單字中，重音發 [ɛ] 的開頭字母是？", answer: "E", options: ["A", "I", "E", "U"] },
+            { question: "水母「Jellyfish」拼讀中的開頭字是哪一個字母？", answer: "J", options: ["G", "Y", "J", "Z"] },
+            { question: "哪一個字母會配對到 /kw/ 音？ (如「Queen 女王」的首字)", answer: "Q", options: ["K", "C", "Q", "W"] },
+            { question: "「Zebra (斑馬)」拼寫的首字是哪一個？會發震動的 [z] 音。", answer: "Z", options: ["S", "X", "C", "Z"] },
+            { question: "單字「Umbrella (雨傘)」拼寫首字是哪一個字母？", answer: "U", options: ["A", "O", "E", "U"] }
+        ];
+
+        // Setup speech recognition for game specifically
+        if (SpeechRecognition) {
+            gameRecognition = new SpeechRecognition();
+            gameRecognition.continuous = false;
+            gameRecognition.lang = 'en-US';
+            gameRecognition.interimResults = false;
+
+            gameRecognition.onstart = () => {
+                isGameListening = true;
+                const micBtn = document.getElementById('game-mic-btn');
+                micBtn.className = "mt-4 w-14 h-14 bg-pink-500 text-white rounded-full flex items-center justify-center shadow-lg animate-pulse";
+                document.getElementById('game-speech-status').textContent = "語音傾聽中...請清晰唸出英文字母";
+                document.getElementById('game-speech-status').className = "text-xs text-pink-500 font-black mt-3 animate-pulse";
+            };
+
+            gameRecognition.onend = () => {
+                isGameListening = false;
+                const micBtn = document.getElementById('game-mic-btn');
+                micBtn.className = "mt-4 w-14 h-14 bg-indigo-500 hover:bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-md transition-all";
+                document.getElementById('game-speech-status').textContent = "點選按鈕後對著麥克風唸";
+                document.getElementById('game-speech-status').className = "text-xs text-slate-400 font-bold mt-3";
+            };
+
+            gameRecognition.onresult = (event) => {
+                const speechAnswer = event.results[0][0].transcript.trim().toLowerCase();
+                processGameSpeechAnswer(speechAnswer);
+            };
+
+            gameRecognition.onerror = () => {
+                showToast("語音判定失敗，請改用按鍵作答！", "error");
+            };
+        }
+
+        function triggerGameSpeech() {
+            if (!gameRecognition) {
+                showToast("此瀏覽器不支援語音輸入回答，請使用右側鍵盤按鈕回答！", "error");
+                return;
+            }
+            if (isGameListening) {
+                gameRecognition.stop();
+            } else {
+                gameRecognition.start();
+            }
+        }
+
+        function processGameSpeechAnswer(spokenText) {
+            const normalized = spokenText.replace(/[\.\?\!]/g, "").trim().toLowerCase();
+            
+            // Check mapping
+            if (PHONETIC_ALPHABET_MAP[normalized]) {
+                const targetLetter = PHONETIC_ALPHABET_MAP[normalized];
+                submitGameAnswer(targetLetter);
+            } else if (normalized.length === 1 && normalized >= 'a' && normalized <= 'z') {
+                submitGameAnswer(normalized.toUpperCase());
+            } else {
+                showToast(`無法精確辨識您唸的字母是 "${spokenText}"，請再試一次或直接點擊選項！`, "error");
+            }
+        }
+
+        function startNewGameQuestion() {
+            const qData = CHALLENGE_POOL[currentQuestionIndex % CHALLENGE_POOL.length];
+            correctAnswer = qData.answer;
+
+            // UI changes
+            document.getElementById('game-question-num').textContent = (currentQuestionIndex + 1);
+            document.getElementById('game-question-title').textContent = qData.question;
+            document.getElementById('game-progress').style.width = `${((currentQuestionIndex + 1) / CHALLENGE_POOL.length) * 100}%`;
+
+            // Draw options
+            const optionsBox = document.getElementById('game-options-container');
+            optionsBox.innerHTML = '';
+
+            qData.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.onclick = () => submitGameAnswer(opt);
+                btn.className = "h-12 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-400 text-slate-700 font-black text-sm transition-all shadow-sm active:scale-95";
+                btn.textContent = opt;
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function submitGameAnswer(selectedAnswer) {
+            if (selectedAnswer === correctAnswer) {
+                gameScore += 10;
+                document.getElementById('game-score').textContent = gameScore;
+                showToast("答對了！恭喜獲得 10 分！ 🥳");
+                
+                // Jump next after short delay
+                setTimeout(() => {
+                    nextQuestion();
+                }, 1000);
+            } else {
+                showToast(`答錯囉，要不要再想想看？ 🤔 提示：可以點聽字母學習！`, "error");
+            }
+        }
+
+        function skipGameQuestion() {
+            showToast("已跳過本題。繼續前進吧！", "info");
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            startNewGameQuestion();
+        }
+    </script>
+
+    <script>
+        // --- INITIALIZATION ON WINDOW LOAD ---
+        window.onload = function() {
+            // Pre-populate missing parts of speech for static database items
+            for (let letter in AZ_DATABASE) {
+                AZ_DATABASE[letter].forEach(item => {
+                    if (!item.part_of_speech) {
+                        item.part_of_speech = "n. 名詞";
+                    }
+                });
+            }
+            // First render default view
+            renderKeyboard();
+            selectLetter('B'); // Preset initial focus on B (Banana)
+        };
+    </script>
+</body>
+</html>
